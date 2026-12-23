@@ -1,0 +1,20 @@
+# Example Cloudflare Tunnel ingress for the Hydrotronics origin.
+# Replace <tunnel-id> with the tunnel UUID. Do not commit real tunnel IDs,
+# account IDs, credentials files, or LAN addresses.
+#
+# Remotely managed tunnels can use the same hostname/service pairs in the
+# dashboard or API instead of this local file.
+
+tunnel: <tunnel-id>
+credentials-file: /etc/cloudflared/<tunnel-id>.json
+
+ingress:
+  - hostname: api.hydrotronicspro.com
+    service: http://127.0.0.1:8080
+  - hostname: hydrotronicspro.com
+    service: http://127.0.0.1:80
+  - hostname: www.hydrotronicspro.com
+    service: http://127.0.0.1:80
+  - hostname: ssh.hydrotronicspro.com
+    service: ssh://127.0.0.1:22
+  - service: http_status:404

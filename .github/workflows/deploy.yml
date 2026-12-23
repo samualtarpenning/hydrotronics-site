@@ -1,0 +1,173 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: hydrotronics-site-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build, check, and deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install and build
+        working-directory: site
+        run: |
+          node -v
+          npm -v
+          npm ci
+          npm run build
+
+      - name: Quality gate
+        run: bash scripts/check-site.sh
+
+      - name: Shell syntax
+        run: bash -n deploy/*.sh scripts/*.sh
+
+      - name: Check deploy secrets
+        id: secrets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          missing=()
+          [[ -n "${SSH_HOST}" ]] || missing+=("SSH_HOST")
+          [[ -n "${SSH_USER}" ]] || missing+=("SSH_USER")
+          [[ -n "${SSH_PRIVATE_KEY}" ]] || missing+=("SSH_PRIVATE_KEY")
+          if (( ${#missing[@]} > 0 )); then
+            {
+              echo "## Deploy skipped"
+              echo
+              echo "SSH deploy secrets are not configured yet. The production build and quality gate succeeded, but nothing was uploaded to the origin."
+              echo
+              echo "Missing secrets:"
+              for name in "${missing[@]}"; do
+                echo "- \`${name}\`"
+              done
+              echo
+              echo "Also set \`CF_ACCESS_CLIENT_ID\` and \`CF_ACCESS_CLIENT_SECRET\` for unattended Cloudflare Access SSH, and optionally \`SSH_KNOWN_HOSTS\`."
+              echo
+              echo "See \`deploy/SETUP-PIPELINE.md\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Deploy secrets missing: ${missing[*]}. Skipping SSH deploy."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "Required SSH deploy secrets are present."
+          fi
+
+      - name: Install cloudflared
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/cloudflared-linux-amd64.deb \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+          sudo dpkg -i /tmp/cloudflared-linux-amd64.deb
+          cloudflared --version
+          cloudflared access ssh --help | tee /tmp/cloudflared-access-ssh.help
+          grep -q -- '--hostname' /tmp/cloudflared-access-ssh.help
+          grep -q -- '--service-token-id' /tmp/cloudflared-access-ssh.help
+          grep -q -- '--service-token-secret' /tmp/cloudflared-access-ssh.help
+          grep -q 'TUNNEL_SERVICE_TOKEN_ID' /tmp/cloudflared-access-ssh.help
+          grep -q 'TUNNEL_SERVICE_TOKEN_SECRET' /tmp/cloudflared-access-ssh.help
+
+      - name: Configure SSH through Cloudflare Access
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/hydrotronics_deploy"
+          chmod 600 "$HOME/.ssh/hydrotronics_deploy"
+
+          STRICT="accept-new"
+          if [[ -n "${SSH_KNOWN_HOSTS}" ]]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+            chmod 644 "$HOME/.ssh/known_hosts"
+            STRICT="yes"
+          else
+            echo "::warning::SSH_KNOWN_HOSTS is not set; using StrictHostKeyChecking=accept-new"
+          fi
+
+          # Flags verified against `cloudflared access ssh --help` (2026.12.x):
+          #   --hostname / -T                 [$TUNNEL_SERVICE_HOSTNAME]
+          #   --service-token-id / --id       [$TUNNEL_SERVICE_TOKEN_ID]
+          #   --service-token-secret / --secret [$TUNNEL_SERVICE_TOKEN_SECRET]
+          # Service tokens are passed through the documented environment variables
+          # so they do not appear on the ProxyCommand argv.
+          cat > "$HOME/.ssh/config" <<EOF
+          Host hydrotronics-origin
+            HostName ${SSH_HOST}
+            User ${SSH_USER}
+            IdentityFile ${HOME}/.ssh/hydrotronics_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking ${STRICT}
+            ProxyCommand cloudflared access ssh --hostname %h
+          EOF
+          chmod 600 "$HOME/.ssh/config"
+
+          if [[ -n "${CF_ACCESS_CLIENT_ID}" && -n "${CF_ACCESS_CLIENT_SECRET}" ]]; then
+            echo "Cloudflare Access service token secrets are present."
+          else
+            echo "::warning::CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET are not both set. Unattended Access SSH usually requires a service token."
+          fi
+
+      - name: Upload and publish release
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          SHA="${GITHUB_SHA}"
+          ARCHIVE="/tmp/hydrotronics-dist-${SHA}.tar.gz"
+          tar -C site/dist -czf "$ARCHIVE" .
+          scp -o BatchMode=yes "$ARCHIVE" "hydrotronics-origin:/tmp/hydrotronics-dist-${SHA}.tar.gz"
+          scp -o BatchMode=yes deploy/remote-release.sh "hydrotronics-origin:/tmp/hydrotronics-remote-release.sh"
+          ssh -o BatchMode=yes hydrotronics-origin \
+            "chmod 700 /tmp/hydrotronics-remote-release.sh && /tmp/hydrotronics-remote-release.sh /tmp/hydrotronics-dist-${SHA}.tar.gz ${SHA} && rm -f /tmp/hydrotronics-dist-${SHA}.tar.gz /tmp/hydrotronics-remote-release.sh"
+
+      - name: Public URL smoke test (non-fatal)
+        if: steps.secrets.outputs.configured == 'true'
+        continue-on-error: true
+        run: |
+          set +e
+          echo "Checking https://hydrotronicspro.com/ (non-fatal)"
+          code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://hydrotronicspro.com/ || true)"
+          echo "GET https://hydrotronicspro.com/ -> ${code}"
+          if [[ "$code" != "200" ]]; then
+            echo "::warning::Public URL check returned ${code}"
+          fi
+
+      - name: Clean up SSH material and staging artifacts
+        if: always()
+        run: |
+          rm -f "$HOME/.ssh/hydrotronics_deploy" "$HOME/.ssh/config" "$HOME/.ssh/known_hosts"
+          rm -f /tmp/hydrotronics-dist-*.tar.gz /tmp/cloudflared-linux-amd64.deb /tmp/cloudflared-access-ssh.help
+          rm -rf site/dist
