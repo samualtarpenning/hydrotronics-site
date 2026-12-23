@@ -35,7 +35,7 @@ bash -n deploy/*.sh scripts/*.sh
 
 ## Measured `site/dist` size
 
-v2 handoff built with Node v22.24.0, Vite 8.4.5, TypeScript 7.1.2. Zero TypeScript errors.
+v2 handoff built with Node v22.24.0, Vite 8.4.5, TypeScript 7.1.2. Zero TypeScript errors. Content commit: `7c560e660e7a68817bb5a01bcd05105a9b6e917f`.
 
 | Part | Size |
 |---|---|

@@ -23,7 +23,7 @@ ssh pi@<server-ip> "sudo mkdir -p /var/www/hydrotronics && sudo rsync -a --delet
 
 | Part | Size |
 |---|---|
-| `dist/` total | 7,706,798 bytes (7.350 MiB) |
+| `dist/` total | 7,706,798 bytes (7.350 MiB), v2 content commit `7c560e660e7a68817bb5a01bcd05105a9b6e917f` |
 | JS `assets/index-*.js` | 201,060 bytes (65.26 kB gzip) |
 | CSS `assets/index-*.css` | 47,136 bytes (10.55 kB gzip) |
 | Screenshots (7 PNG + 7 WebP) | 1,822,989 bytes. Browsers load the WebP versions |
