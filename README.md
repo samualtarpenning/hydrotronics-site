@@ -35,13 +35,13 @@ bash -n deploy/*.sh scripts/*.sh
 
 ## Measured `site/dist` size
 
-Built with Node v22.24.0, Vite 8.4.5, TypeScript 7.1.2. Zero TypeScript errors.
+v2 handoff built with Node v22.24.0, Vite 8.4.5, TypeScript 7.1.2. Zero TypeScript errors.
 
 | Part | Size |
 |---|---|
-| `dist/` total | 7,683,683 bytes (7.328 MiB) |
-| JS `assets/index-*.js` | 189,418 bytes |
-| CSS `assets/index-*.css` | 35,685 bytes |
+| `dist/` total | 7,706,798 bytes (7.350 MiB) |
+| JS `assets/index-*.js` | 201,060 bytes |
+| CSS `assets/index-*.css` | 47,136 bytes |
 | Screenshots (7 PNG + 7 WebP) | 1,822,989 bytes |
 | Video and posters | 5,557,871 bytes |
 
@@ -54,6 +54,6 @@ Budget: keep `dist/` under 12 MB.
 
 Origin setup, Tunnel ingress, Access service tokens, and the exact GitHub secrets are in [`deploy/SETUP-PIPELINE.md`](deploy/SETUP-PIPELINE.md). Manual static-hosting notes are in [`DEPLOYMENT-PI.md`](DEPLOYMENT-PI.md). Design details are in [`DESIGN-SPEC-website.md`](DESIGN-SPEC-website.md).
 
-## Demo form
+## Custom scope form
 
-`site/src/components/DemoDialog.tsx` validates on the client only. The submit handler still contains the commented backend integration hook. Do not invent an endpoint in this repository; wire the form when a real mail relay or API is chosen.
+`site/src/components/DemoDialog.tsx` is the custom scope form. It validates on the client only, including the "What should we tailor?" chips. The submit handler still contains the commented backend integration hook. Do not invent an endpoint in this repository; wire the form when a real mail relay or API is chosen.

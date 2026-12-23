@@ -3,6 +3,8 @@ export interface ReportSuite {
   code: string;
   name: string;
   blurb: string;
+  /** Short commercial outcome shown on each suite card. */
+  use: string;
   reports: { id: string; name: string }[];
 }
 
@@ -12,6 +14,7 @@ export const REPORT_SUITES: ReportSuite[] = [
     code: "01",
     name: "Environment & VPD",
     blurb: "Day and night climate, stability and vapour-pressure deficit against stage targets.",
+    use: "Prove day and night climate stayed inside each stage target.",
     reports: [
       { id: "R01", name: "Daily environment summary" },
       { id: "R02", name: "Weekly environment summary" },
@@ -26,6 +29,7 @@ export const REPORT_SUITES: ReportSuite[] = [
     code: "02",
     name: "Lighting & Air Quality",
     blurb: "Photoperiod delivery, estimated daily light integral and air-quality trends.",
+    use: "Confirm photoperiod delivery and catch air-quality episodes.",
     reports: [
       { id: "R07", name: "Photoperiod compliance" },
       { id: "R08", name: "Daily light integral (DLI)" },
@@ -38,6 +42,7 @@ export const REPORT_SUITES: ReportSuite[] = [
     code: "03",
     name: "Equipment & Adherence",
     blurb: "Runtime, relay wear, irrigation events and how closely equipment followed the plan.",
+    use: "Find missed cycles, relay wear, and pump anomalies.",
     reports: [
       { id: "R11", name: "Equipment runtime and duty cycle" },
       { id: "R12", name: "Relay switching cycles (wear)" },
@@ -53,6 +58,7 @@ export const REPORT_SUITES: ReportSuite[] = [
     code: "04",
     name: "Alarms & Reliability",
     blurb: "Every alarm, how fast it was acknowledged, and device uptime across the facility.",
+    use: "Show how fast alarms were answered and where devices dropped.",
     reports: [
       { id: "R18", name: "Alarm and event log with time to acknowledge" },
       { id: "R19", name: "Alarms by category and severity" },
@@ -67,6 +73,7 @@ export const REPORT_SUITES: ReportSuite[] = [
     code: "05",
     name: "Crop & Nutrients",
     blurb: "Stage history, nutrient solution logs, dosing and harvest records side by side.",
+    use: "Link pH, EC, dosing, and climate to harvest results.",
     reports: [
       { id: "R24", name: "Crop-cycle and stage report" },
       { id: "R25", name: "Nutrient log: pH, feed EC and drain EC" },
@@ -81,6 +88,7 @@ export const REPORT_SUITES: ReportSuite[] = [
     code: "06",
     name: "Disease Risk & Compliance",
     blurb: "Disease-risk indicators, sensor health, maintenance reminders and export records.",
+    use: "Document disease-risk windows, calibration, and export records.",
     reports: [
       { id: "R30", name: "Botrytis wetness risk" },
       { id: "R31", name: "Powdery mildew favourable hours" },
@@ -113,12 +121,12 @@ export const SPECS: SpecGroup[] = [
   {
     group: "Scheduling Engine",
     rows: [
-      ["Devices", "Lights, pumps, fans and exhaust, on/off control"],
+      ["Devices", "Lights, pumps, fans, exhaust, plus custom valves or zones as scoped"],
       ["Editing", "Drag to create, move and resize on a 24-hour timeline"],
       ["Snap", "5-minute snap; hold Shift for 1-minute precision"],
       ["Views", "Day timeline and Week grid"],
       ["Presets", "Growth-stage presets: Propagation, Vegetative, Fruiting"],
-      ["Garden systems", "NFT, Ebb & flow, Drip pump programs"],
+      ["Garden systems", "NFT, Ebb & flow, Drip, plus custom pump programs as scoped"],
       ["Conflicts", "Overlapping rules are flagged before saving"],
       ["Undo", "6-second instant undo after schedule edits"],
     ],
@@ -175,7 +183,7 @@ export const SPECS: SpecGroup[] = [
       ["Zones", "Architecture designed for multi-zone grow spaces"],
       ["Stage profiles", "Per-stage targets for propagation to fruiting"],
       ["Alarm routing", "Severity levels with acknowledgement tracking"],
-      ["Deployment", "Single zone, multi-zone facility or enterprise custom"],
+      ["Deployment", "Custom scoped per facility — hardware, zones, logic, and exports"],
     ],
   },
 ];

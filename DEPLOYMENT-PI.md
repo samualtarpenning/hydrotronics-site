@@ -23,11 +23,11 @@ ssh pi@<server-ip> "sudo mkdir -p /var/www/hydrotronics && sudo rsync -a --delet
 
 | Part | Size |
 |---|---|
-| `dist/` total | 7,683,683 bytes (7.328 MiB) |
-| JS `assets/index-*.js` | 184 KB (60 KB gzip) |
-| CSS `assets/index-*.css` | 28 KB (7 KB gzip) |
-| Screenshots (7 PNG + 7 WebP) | about 1.8 MB. Browsers load the WebP versions, about 0.4 MB in total |
-| Video | 6.6 MB. Hero WebM 1.19 MB, hero MP4 1.85 MB, hero mobile 0.80 MB, irrigation MP4 1.86 MB, irrigation mobile 0.80 MB, posters about 0.35 MB |
+| `dist/` total | 7,706,798 bytes (7.350 MiB) |
+| JS `assets/index-*.js` | 201,060 bytes (65.26 kB gzip) |
+| CSS `assets/index-*.css` | 47,136 bytes (10.55 kB gzip) |
+| Screenshots (7 PNG + 7 WebP) | 1,822,989 bytes. Browsers load the WebP versions |
+| Video and posters | 5,557,871 bytes |
 
 Budget: keep `dist/` under 12 MB. A desktop first visit loads roughly the hero WebM (or MP4) plus about 0.3 MB of code and images. The irrigation video is `preload="metadata"`/`lazy` and loads as it nears the viewport. Mobile loads the 1280 px MP4 variants.
 

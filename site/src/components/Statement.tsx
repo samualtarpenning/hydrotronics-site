@@ -1,14 +1,14 @@
 const ITEMS = [
-  "Climate & VPD",
+  "Custom sensor suites",
+  "Multi-zone topology",
   "Drag scheduling",
-  "36 reports",
+  "36 adaptable reports",
+  "Relay & valve mapping",
   "Live garden vision",
   "Time-lapse archive",
-  "Alarm tracking",
-  "Local-first control",
-  "Verified updates",
-  "Automatic rollback",
-  "NFT · Ebb & flow · Drip",
+  "Fail-safe interlocks",
+  "Air-gapped or remote",
+  "NFT · Ebb & flow · Drip · Custom",
 ];
 
 export function Statement() {
@@ -26,14 +26,14 @@ export function Statement() {
     <section className="statement" aria-labelledby="statement-title">
       <div className="container statement__inner">
         <p className="eyebrow" data-reveal>
-          Precision you can audit
+          Engineered around your operation
         </p>
         <h2 className="statement__title" id="statement-title" data-reveal>
-          Built for growers who <span className="accent-text">can’t afford a drift.</span>
+          No two facilities <span className="accent-text">run the same.</span>
         </h2>
         <p className="statement__copy" data-reveal>
-          Temperature, humidity, VPD and irrigation cadence decide yield and quality. Hydrotronics keeps every zone on
-          target, shows exactly when it wasn’t, and records what happened, hour by hour.
+          Cookie-cutter controllers force growers to adapt their rooms to the software. Hydrotronics starts with a
+          proven, modular core and adapts sensors, relays, safety logic, schedules, and reporting to your exact facility.
         </p>
       </div>
       <div className="ticker" data-reveal aria-label="Platform capabilities">

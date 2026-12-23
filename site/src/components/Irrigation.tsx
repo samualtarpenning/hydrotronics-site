@@ -109,7 +109,7 @@ export function Irrigation() {
           ))}
         </ul>
         <p className="irrigation__note" data-reveal>
-          Figures are configurable platform defaults and guardrails, not customer results.
+          Defaults shown are starting baselines; every program, cutoff, and relay mapping is configured for your manifolds and crop.
         </p>
       </div>
     </section>

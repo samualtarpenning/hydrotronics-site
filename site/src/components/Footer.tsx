@@ -4,9 +4,9 @@ export function Footer({ onDemo }: { onDemo: () => void }) {
   return (
     <footer className="footer">
       <div className="container footer__cta" data-reveal>
-        <h2>Put every cycle under command.</h2>
+        <h2>Built around your facility.</h2>
         <button className="btn btn--primary" onClick={onDemo}>
-          Request Demo
+          Scope a Build
         </button>
       </div>
       <div className="container footer__grid">
@@ -26,12 +26,12 @@ export function Footer({ onDemo }: { onDemo: () => void }) {
           <h3>Technology</h3>
           <a href="#architecture">Architecture</a>
           <a href="#specs">Specifications</a>
-          <a href="#tiers">Deployment</a>
+          <a href="#custom">Custom Builds</a>
         </nav>
         <nav aria-label="Contact">
           <h3>Contact</h3>
           <button className="linklike" onClick={onDemo}>
-            Request Demo
+            Scope a Build
           </button>
         </nav>
       </div>

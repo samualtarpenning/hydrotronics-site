@@ -7,16 +7,17 @@ import { LaptopScroll } from "./components/LaptopScroll";
 import { Irrigation } from "./components/Irrigation";
 import { ReportsGrid } from "./components/ReportsGrid";
 import { Architecture } from "./components/Architecture";
+import { ScaleOps } from "./components/ScaleOps";
 import { Specs } from "./components/Specs";
-import { Tiers } from "./components/Tiers";
+import { CustomBuilds } from "./components/CustomBuilds";
 import { DemoDialog } from "./components/DemoDialog";
 import { Footer } from "./components/Footer";
 import { useScrollReveal } from "./hooks/motion";
 
 export default function App() {
-  const [demo, setDemo] = useState<{ open: boolean; tier: string | null }>({ open: false, tier: null });
+  const [demo, setDemo] = useState<{ open: boolean; scope: string | null }>({ open: false, scope: null });
   useScrollReveal();
-  const openDemo = (tier?: string) => setDemo({ open: true, tier: typeof tier === "string" ? tier : null });
+  const openDemo = (scope?: string) => setDemo({ open: true, scope: typeof scope === "string" ? scope : null });
   return (
     <>
       <a className="skip" href="#main">
@@ -31,11 +32,12 @@ export default function App() {
         <Irrigation />
         <ReportsGrid />
         <Architecture />
+        <ScaleOps />
         <Specs />
-        <Tiers onDemo={openDemo} />
+        <CustomBuilds onDemo={openDemo} />
       </main>
       <Footer onDemo={() => openDemo()} />
-      <DemoDialog open={demo.open} tier={demo.tier} onClose={() => setDemo({ open: false, tier: null })} />
+      <DemoDialog open={demo.open} scope={demo.scope} onClose={() => setDemo({ open: false, scope: null })} />
     </>
   );
 }

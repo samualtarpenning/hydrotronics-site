@@ -7,7 +7,7 @@ const LINKS = [
   ["Scheduling", "#scheduling"],
   ["Reports", "#reports"],
   ["Architecture", "#architecture"],
-  ["Specs", "#specs"],
+  ["Custom Builds", "#custom"],
 ] as const;
 
 export function Nav({ onDemo }: { onDemo: () => void }) {
@@ -37,7 +37,7 @@ export function Nav({ onDemo }: { onDemo: () => void }) {
         </nav>
         <div className="nav__actions">
           <button className="btn btn--primary btn--sm" onClick={onDemo}>
-            Request Demo
+            Scope a Build
           </button>
           <button
             className={`nav__burger${open ? " is-open" : ""}`}
@@ -64,7 +64,7 @@ export function Nav({ onDemo }: { onDemo: () => void }) {
             onDemo();
           }}
         >
-          Request Demo
+          Scope a Build
         </button>
       </div>
     </header>

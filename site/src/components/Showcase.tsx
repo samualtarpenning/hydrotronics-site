@@ -117,8 +117,8 @@ export function Showcase() {
             One console for the whole grow space.
           </h2>
           <p className="section__lede">
-            Schedule, report, watch and maintain every zone from the Hydrotronics desktop, with a touchscreen kiosk on
-            the floor.
+            Adapted to your zone layout, schedules, reports, and camera placements — operated from your Windows console
+            and floor kiosk.
           </p>
         </div>
 

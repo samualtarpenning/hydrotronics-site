@@ -11,7 +11,7 @@ export function Specs() {
               Engineered, not approximated.
             </h2>
           </div>
-          <p className="section__lede">Platform capabilities and configurable defaults for commercial strawberry production.</p>
+          <p className="section__lede">Core platform foundation — every threshold, channel map, and integration is configured per implementation.</p>
         </div>
         <div className="spectable" data-reveal>
           {SPECS.map((g) => (

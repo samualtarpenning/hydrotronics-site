@@ -10,13 +10,21 @@ type Fields = {
 };
 type Errors = Partial<Record<keyof Fields, string>>;
 
-const SYSTEMS = ["NFT", "Ebb & Flow", "Drip", "Mixed"];
+const SYSTEMS = ["NFT", "Ebb & Flow", "Drip", "Mixed / Custom"];
+const TAILOR = [
+  "Sensors & dosing",
+  "Existing relays / valves",
+  "Multi-zone scheduling",
+  "Custom reports & exports",
+  "Live vision / time-lapse",
+  "Air-gapped / remote access",
+];
 
 function validate(f: Fields): Errors {
   const e: Errors = {};
   if (!f.name.trim()) e.name = "Enter your name.";
-  if (!f.company.trim()) e.company = "Enter your company.";
-  if (!f.system) e.system = "Choose a grow space type.";
+  if (!f.company.trim()) e.company = "Enter your facility or company.";
+  if (!f.system) e.system = "Choose an irrigation style.";
   if (!f.zones.trim()) e.zones = "Enter the number of zones.";
   else if (!/^\d+$/.test(f.zones.trim()) || Number(f.zones) < 1) e.zones = "Use a whole number, 1 or more.";
   if (!f.email.trim()) e.email = "Enter your work email.";
@@ -24,9 +32,10 @@ function validate(f: Fields): Errors {
   return e;
 }
 
-export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: string | null; onClose: () => void }) {
+export function DemoDialog({ open, scope, onClose }: { open: boolean; scope: string | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [fields, setFields] = useState<Fields>({ name: "", company: "", system: "", zones: "", email: "", notes: "" });
+  const [tailor, setTailor] = useState<string[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
 
@@ -44,7 +53,11 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
     }
   }, [open]);
 
-  const set = (k: keyof Fields) => (e: { target: { value: string } }) => setFields((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: keyof Fields) => (e: { target: { value: string } }) => {
+    setFields((f) => ({ ...f, [k]: e.target.value }));
+    setErrors((er) => (er[k] ? { ...er, [k]: undefined } : er));
+  };
+  const toggle = (t: string) => setTailor((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -57,9 +70,9 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
     }
     /*
      * BACKEND INTEGRATION (UI developer):
-     * Replace the confirmation below with a POST to the demo-request endpoint, e.g.
-     *   await fetch("/api/demo-requests", { method: "POST", headers: { "Content-Type": "application/json" },
-     *     body: JSON.stringify({ ...fields, tier }) });
+     * Replace the confirmation below with a POST to the custom-scope endpoint, e.g.
+     *   await fetch("/api/custom-scope-requests", { method: "POST", headers: { "Content-Type": "application/json" },
+     *     body: JSON.stringify({ ...fields, tailor, scope }) });
      * Handle network errors with a friendly inline message. Do not expose technical details.
      */
     setSent(true);
@@ -81,7 +94,10 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
               </svg>
             </div>
             <h2 id="demo-title">Thanks, {fields.name.trim().split(" ")[0]}.</h2>
-            <p>Your demo request is ready. Our team will follow up at {fields.email.trim()} to schedule a walkthrough of your grow space.</p>
+            <p>
+              Your custom scope request for {fields.company.trim()} is ready. Our engineering team will follow up at{" "}
+              {fields.email.trim()} to review your rooms, hardware, and goals.
+            </p>
             <p className="demo__devnote">Preview only: this form is not yet connected to a submission endpoint.</p>
             <button className="btn btn--primary" onClick={onClose}>
               Done
@@ -89,11 +105,11 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
           </div>
         ) : (
           <form className="demo__form" onSubmit={submit} noValidate>
-            <p className="eyebrow">Request a demo</p>
-            <h2 id="demo-title">See Hydrotronics on your grow space.</h2>
-            {tier && (
+            <p className="eyebrow">Custom build scope</p>
+            <h2 id="demo-title">Scope your custom implementation.</h2>
+            {scope && (
               <p className="demo__tier">
-                Interested in <strong>{tier}</strong>
+                Scoping a <strong>{scope}</strong>
               </p>
             )}
             <div className="demo__grid">
@@ -103,12 +119,12 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
                 {errors.name && <em id="err-name">{errors.name}</em>}
               </label>
               <label className="field">
-                <span>Company</span>
+                <span>Facility / Company</span>
                 <input name="company" autoComplete="organization" value={fields.company} onChange={set("company")} aria-invalid={!!errors.company} aria-describedby={errors.company ? "err-company" : undefined} />
                 {errors.company && <em id="err-company">{errors.company}</em>}
               </label>
               <fieldset className="field field--full">
-                <legend>Grow space type</legend>
+                <legend>Irrigation style</legend>
                 <div className="seg-choice">
                   {SYSTEMS.map((s) => (
                     <label key={s} className={fields.system === s ? "is-active" : ""}>
@@ -118,6 +134,27 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
                   ))}
                 </div>
                 {errors.system && <em>{errors.system}</em>}
+              </fieldset>
+              <fieldset className="field field--full">
+                <legend>
+                  What should we tailor? <span className="field__hint">Select all that apply</span>
+                </legend>
+                <div className="chips">
+                  {TAILOR.map((t) => {
+                    const on = tailor.includes(t);
+                    return (
+                      <label key={t} className={`chip${on ? " is-active" : ""}`}>
+                        <input type="checkbox" name="tailor" value={t} checked={on} onChange={() => toggle(t)} />
+                        <span className="chip__mark" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                            {on ? <path d="M3.5 8.5l3 3 6-6.5" /> : <path d="M8 3.5v9M3.5 8h9" />}
+                          </svg>
+                        </span>
+                        {t}
+                      </label>
+                    );
+                  })}
+                </div>
               </fieldset>
               <label className="field">
                 <span>Zone count</span>
@@ -130,8 +167,8 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
                 {errors.email && <em id="err-email">{errors.email}</em>}
               </label>
               <label className="field field--full">
-                <span>Notes</span>
-                <textarea name="notes" rows={3} value={fields.notes} onChange={set("notes")} placeholder="Tell us about your facility, crops and timeline." />
+                <span>Project notes</span>
+                <textarea name="notes" rows={3} value={fields.notes} onChange={set("notes")} placeholder="Tell us about your rooms, existing equipment, crops, and what you want automated." />
               </label>
             </div>
             <div className="demo__actions">
@@ -139,7 +176,7 @@ export function DemoDialog({ open, tier, onClose }: { open: boolean; tier: strin
                 Cancel
               </button>
               <button type="submit" className="btn btn--primary">
-                Request Demo
+                Request Custom Scope
               </button>
             </div>
           </form>

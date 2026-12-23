@@ -146,7 +146,7 @@ export function LaptopScroll() {
           <h2 className="laptop__title" id="console-title">
             Precision, unfolded.
           </h2>
-          <p className="laptop__sub">Every zone, schedule, and hourly record in one dark desktop console.</p>
+          <p className="laptop__sub">Configured for your zones, devices, and reporting workflows in one dark Windows console.</p>
         </div>
 
         <div className="laptop__laptop" aria-hidden="false">

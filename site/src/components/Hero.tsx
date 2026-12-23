@@ -3,10 +3,10 @@ import { LogoMark } from "./Logo";
 import { usePrefersReducedMotion, useScroll } from "../hooks/motion";
 
 const SPECS = [
+  "Tailored to your floor plan",
+  "Custom sensor & relay mapping",
   "Local-first autonomy",
-  "5-min drag scheduling",
-  "36 commercial reports",
-  "Automated rollback updates",
+  "36 adaptable reports",
 ];
 
 export function Hero({ onDemo }: { onDemo: () => void }) {
@@ -43,22 +43,22 @@ export function Hero({ onDemo }: { onDemo: () => void }) {
       <div className="hero__content container">
         <p className="eyebrow hero__eyebrow">
           <LogoMark size={18} draw />
-          Commercial grow-space IoT platform
+          Custom grow-space IoT engineering
         </p>
         <h1 className="hero__title" id="hero-title">
           <span className="kin"><span>Command</span></span>{" "}
           <span className="kin"><span>every cycle.</span></span>
         </h1>
         <p className="hero__sub">
-          One local-first IoT platform for precision climate, drag-native scheduling, audit-ready reporting, and live
-          facility vision.
+          One local-first IoT platform, custom-engineered around your grow space — precision climate, drag-native
+          scheduling, audit-ready reporting, and live vision.
         </p>
         <div className="hero__ctas">
           <a className="btn btn--primary" href="#platform">
             Explore Platform
           </a>
           <button className="btn btn--ghost" onClick={onDemo}>
-            Request Demo
+            Scope a Custom Build
           </button>
         </div>
       </div>

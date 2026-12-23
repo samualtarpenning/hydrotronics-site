@@ -29,8 +29,8 @@ export function Architecture() {
             Local-first by design.
           </h2>
           <p className="section__lede">
-            Control stays inside the facility. The grow space talks to an on-premise edge controller over a private
-            local network, and the command desktop connects on site or through encrypted remote access.
+            Control stays inside your facility. We map your sensors, relays, and cameras to an on-premise edge controller
+            on your local network, then configure on-site or encrypted remote access.
           </p>
         </div>
 
