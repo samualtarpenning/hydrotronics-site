@@ -1,0 +1,193 @@
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Shot } from "./Shot";
+import { usePrefersReducedMotion } from "../hooks/motion";
+
+interface View {
+  id: string;
+  label: string;
+  shot: string;
+  alt: string;
+}
+interface Tab {
+  id: string;
+  label: string;
+  anchor?: string;
+  kicker: string;
+  headline: string;
+  bullets: string[];
+  views: View[];
+}
+
+const TABS: Tab[] = [
+  {
+    id: "scheduling",
+    label: "Scheduling",
+    anchor: "scheduling",
+    kicker: "Drag-native scheduling",
+    headline: "Draw the day. The garden follows.",
+    bullets: [
+      "Drag empty space to create a rule, drag a block to move it, drag an edge to resize. 5-minute snap, Shift for 1 minute.",
+      "Conflicts highlight live before anything is saved, with a 6-second instant undo after every edit.",
+      "Stage presets for Propagation, Vegetative and Fruiting, plus NFT, Ebb & flow and Drip pump programs you preview first.",
+    ],
+    views: [
+      { id: "canvas", label: "Canvas", shot: "scheduling-canvas-1280x800", alt: "Hydrotronics Timers canvas with a 24-hour timeline for Lights, Pumps, Fans and Exhaust" },
+      { id: "drag", label: "Drag Controls", shot: "scheduling-drag-1280x800", alt: "Drag states on the Timers timeline: moving, creating and resizing rules, with an overlap warning" },
+      { id: "presets", label: "Presets", shot: "scheduling-presets-1280x800", alt: "Presets drawer previewing an NFT continuous film pump program before applying" },
+    ],
+  },
+  {
+    id: "reports",
+    label: "Reports & Analytics",
+    kicker: "Audit-ready reporting",
+    headline: "Every hour, accounted for.",
+    bullets: [
+      "Climate & VPD reports with day and night target bands, data coverage and Botrytis wetness risk.",
+      "Operations reports show schedule adherence, time in range, device uptime and pump cycles.",
+      "Export any report to CSV or PDF for buyers, auditors and crop reviews.",
+    ],
+    views: [
+      { id: "climate", label: "Climate & VPD", shot: "reports-climate-1280x800", alt: "Climate and VPD report with KPI strip, temperature and humidity chart, VPD trend and Botrytis risk" },
+      { id: "ops", label: "Operations & Adherence", shot: "reports-operations-1280x800", alt: "Operations and adherence report with schedule adherence bars, time in range and equipment runtime" },
+    ],
+  },
+  {
+    id: "vision",
+    label: "Live Vision",
+    kicker: "Live facility vision",
+    headline: "See the garden from anywhere.",
+    bullets: [
+      "Live camera view with garden readings alongside: air temperature, humidity, VPD and pH.",
+      "Capture a still on demand, or let the twice-daily morning and evening archive build itself.",
+      "Turn archived stills into a time-lapse of the whole crop cycle.",
+    ],
+    views: [{ id: "live", label: "Garden now", shot: "vision-live-1280x800", alt: "Live garden camera view with readings panel and still archive" }],
+  },
+  {
+    id: "updates",
+    label: "Fleet Updates",
+    kicker: "Fleet updates",
+    headline: "Update everything. Roll back anything.",
+    bullets: [
+      "See available updates for the server, kiosk, relay controller, camera and services in one place.",
+      "Every package is verified before install; if one fails, the system returns to its previous version.",
+      "Optional install windows while lights are off, so updates never interrupt the photoperiod.",
+    ],
+    views: [{ id: "available", label: "Updates available", shot: "fleet-updates-1280x800", alt: "Updates center listing available updates and update settings" }],
+  },
+];
+
+export function Showcase() {
+  const [tab, setTab] = useState(0);
+  const [view, setView] = useState<Record<string, number>>({});
+  const frame = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const active = TABS[tab];
+  const vi = view[active.id] ?? 0;
+  const current = active.views[Math.min(vi, active.views.length - 1)];
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const next = (tab + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  const onMove = (e: PointerEvent) => {
+    if (reduced || !frame.current || e.pointerType !== "mouse") return;
+    const r = frame.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    frame.current.style.transform = `perspective(1400px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
+  };
+  const onLeave = () => {
+    if (frame.current) frame.current.style.transform = "";
+  };
+
+  return (
+    <section className="showcase section" id="platform" aria-labelledby="showcase-title">
+      <span id="scheduling" className="anchor-alias" aria-hidden="true" />
+      <div className="container">
+        <div className="section__head" data-reveal>
+          <p className="eyebrow">The platform</p>
+          <h2 className="section__title" id="showcase-title">
+            One console for the whole grow space.
+          </h2>
+          <p className="section__lede">
+            Adapted to your zone layout, schedules, reports, and camera placements — operated from your Windows console
+            and floor kiosk.
+          </p>
+        </div>
+
+        <div className="switcher" role="tablist" aria-label="Platform areas" onKeyDown={onKey} data-reveal>
+          <span
+            className="switcher__thumb"
+            style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: `translateX(${tab * 100}%)` }}
+            aria-hidden="true"
+          />
+          {TABS.map((t, i) => (
+            <button
+              key={t.id}
+              ref={(el) => (tabRefs.current[i] = el)}
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={i === tab}
+              aria-controls="showcase-panel"
+              tabIndex={i === tab ? 0 : -1}
+              className="switcher__tab"
+              onClick={() => setTab(i)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="showcase__grid" role="tabpanel" id="showcase-panel" aria-labelledby={`tab-${active.id}`}>
+          <div className="showcase__copy" key={active.id}>
+            <p className="eyebrow">{active.kicker}</p>
+            <h3 className="showcase__headline">{active.headline}</h3>
+            <ul className="bullets">
+              {active.bullets.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+            {active.views.length > 1 && (
+              <div className="subpills" role="group" aria-label={`${active.label} views`}>
+                {active.views.map((v, i) => (
+                  <button
+                    key={v.id}
+                    className={`subpill${i === vi ? " is-active" : ""}`}
+                    aria-pressed={i === vi}
+                    onClick={() => setView((s) => ({ ...s, [active.id]: i }))}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="showcase__stage" onPointerMove={onMove} onPointerLeave={onLeave} data-reveal>
+            <div className="device" ref={frame}>
+              <div className="device__screen">
+                {TABS.flatMap((t) =>
+                  t.views.map((v) => (
+                    <Shot
+                      key={v.id}
+                      name={v.shot}
+                      alt={v.alt}
+                      className={`device__shot${v.id === current.id ? " is-active" : ""}`}
+                    />
+                  )),
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
