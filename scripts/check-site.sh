@@ -89,6 +89,12 @@ echo
 echo "Required build outputs:"
 require_file "index.html"
 require_file "favicon.svg"
+require_file "favicon-32x32.png"
+require_file "apple-touch-icon.png"
+require_file "icon-192.png"
+require_file "icon-512.png"
+require_file "og-image.png"
+require_file "site.webmanifest"
 require_dir "assets"
 require_file "video/hero-growhouse.mp4"
 require_file "video/hero-growhouse.webm"
@@ -112,6 +118,27 @@ done
 
 if (( FAIL == 0 )); then
   echo "OK: required files are present"
+fi
+
+echo
+echo "Share metadata check:"
+INDEX_HTML="${DIST}/index.html"
+if [[ -f "$INDEX_HTML" ]]; then
+  if grep -q 'property="og:image" content="https://hydrotronicspro.com/og-image.png"' "$INDEX_HTML"; then
+    echo "OK: og:image points at https://hydrotronicspro.com/og-image.png"
+  else
+    fail "built index.html is missing og:image for https://hydrotronicspro.com/og-image.png"
+  fi
+  if grep -q 'name="twitter:image" content="https://hydrotronicspro.com/og-image.png"' "$INDEX_HTML"; then
+    echo "OK: twitter:image points at https://hydrotronicspro.com/og-image.png"
+  else
+    fail "built index.html is missing twitter:image for https://hydrotronicspro.com/og-image.png"
+  fi
+  if grep -q 'rel="canonical" href="https://hydrotronicspro.com/"' "$INDEX_HTML"; then
+    echo "OK: canonical URL is present"
+  else
+    fail "built index.html is missing canonical https://hydrotronicspro.com/"
+  fi
 fi
 
 echo
