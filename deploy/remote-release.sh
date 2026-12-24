@@ -102,6 +102,13 @@ if [[ "$RANGE_CODE" != "206" ]]; then
   exit 1
 fi
 
+EXPLAINER_RANGE_CODE="$(status_code "${ORIGIN}/video/system-explainer.mp4" -H "Range: bytes=0-99")"
+echo "GET /video/system-explainer.mp4 Range bytes=0-99 -> ${EXPLAINER_RANGE_CODE}"
+if [[ "$EXPLAINER_RANGE_CODE" != "206" ]]; then
+  echo "Smoke test failed: expected 206 Partial Content for system-explainer.mp4, got ${EXPLAINER_RANGE_CODE}" >&2
+  exit 1
+fi
+
 OG_CODE="$(status_code "${ORIGIN}/og-image.png")"
 OG_TYPE="$(header_value "${ORIGIN}/og-image.png" "Content-Type")"
 echo "GET /og-image.png -> ${OG_CODE} (${OG_TYPE})"
@@ -119,6 +126,19 @@ if [[ "$MANIFEST_CODE" != "200" ]]; then
 fi
 if [[ "$MANIFEST_TYPE" != *json* ]]; then
   echo "Smoke test failed: /site.webmanifest Content-Type is '${MANIFEST_TYPE}'" >&2
+  exit 1
+fi
+
+VTT_CODE="$(status_code "${ORIGIN}/video/system-explainer.vtt")"
+VTT_TYPE="$(header_value "${ORIGIN}/video/system-explainer.vtt" "Content-Type")"
+echo "GET /video/system-explainer.vtt -> ${VTT_CODE} (${VTT_TYPE})"
+if [[ "$VTT_CODE" != "200" ]]; then
+  echo "Smoke test failed: /video/system-explainer.vtt returned ${VTT_CODE}" >&2
+  exit 1
+fi
+if [[ "$VTT_TYPE" != text/vtt* ]]; then
+  echo "Smoke test failed: /video/system-explainer.vtt Content-Type is '${VTT_TYPE}' (expected text/vtt)." >&2
+  echo "Re-run: sudo DEPLOY_USER=<deploy-user> bash deploy/install-nginx.sh so the .vtt location is installed." >&2
   exit 1
 fi
 

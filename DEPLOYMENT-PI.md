@@ -23,13 +23,13 @@ ssh pi@<server-ip> "sudo mkdir -p /var/www/hydrotronics && sudo rsync -a --delet
 
 | Part | Size |
 |---|---|
-| `dist/` total | 7,706,798 bytes (7.350 MiB), v2 content commit `7c560e660e7a68817bb5a01bcd05105a9b6e917f` |
-| JS `assets/index-*.js` | 201,060 bytes (65.26 kB gzip) |
-| CSS `assets/index-*.css` | 47,136 bytes (10.55 kB gzip) |
-| Screenshots (7 PNG + 7 WebP) | 1,822,989 bytes. Browsers load the WebP versions |
-| Video and posters | 5,557,871 bytes |
+| `dist/` total | 24,943,827 bytes (23.788 MiB, 24.944 MB), v3 handoff |
+| JS `assets/index-*.js` | 220,178 bytes (70.02 kB gzip) |
+| CSS `assets/index-*.css` | 55,803 bytes (11.66 kB gzip) |
+| Screenshots (27 PNG + 27 WebP) | 4,073,894 bytes. Browsers load the WebP versions |
+| Video, posters, and captions | 20,192,311 bytes |
 
-Budget: keep `dist/` under 12 MB. A desktop first visit loads roughly the hero WebM (or MP4) plus about 0.3 MB of code and images. The irrigation video is `preload="metadata"`/`lazy` and loads as it nears the viewport. Mobile loads the 1280 px MP4 variants.
+Budget: keep `dist/` under 28 MB. A desktop first visit loads roughly the hero WebM (or MP4) plus about 0.3 MB of code and images. The irrigation video and the narrated system explainer are `preload="metadata"` and load as they near the viewport. Mobile loads the 1280 px MP4 variants.
 
 ## 3. nginx (recommended)
 
@@ -48,6 +48,13 @@ server {
     # Hashed build assets never change: cache forever
     location /assets/ {
         add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Captions: serve WebVTT as text/vtt
+    location ~* \.vtt$ {
+        default_type text/vtt;
+        charset utf-8;
+        add_header Cache-Control "public, max-age=86400";
     }
 
     # Media: long cache, byte-range requests for video seeking
@@ -74,7 +81,7 @@ server {
 
 Enable with `sudo ln -s /etc/nginx/sites-available/hydrotronics /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx`.
 
-MIME types: nginx serves `.mp4` as `video/mp4`, `.webm` as `video/webm` and `.webp` as `image/webp` by default. Confirm with `curl -I http://localhost/video/hero-growhouse.webm`.
+MIME types: nginx serves `.mp4` as `video/mp4`, `.webm` as `video/webm` and `.webp` as `image/webp` by default. Serve `.vtt` as `text/vtt`. Confirm with `curl -I http://localhost/video/hero-growhouse.webm` and `curl -I http://localhost/video/system-explainer.vtt`. After a config change, re-run `sudo DEPLOY_USER=<deploy-user> bash deploy/install-nginx.sh`.
 
 ## 4. Caddy (alternative, automatic Brotli/gzip and ranges)
 
@@ -88,6 +95,9 @@ hydrotronicspro.com {
     header @immutable Cache-Control "public, max-age=31536000, immutable"
     @media path *.mp4 *.webm *.webp *.png *.jpg *.svg
     header @media Cache-Control "public, max-age=2592000"
+    @vtt path *.vtt
+    header @vtt Content-Type "text/vtt; charset=utf-8"
+    header @vtt Cache-Control "public, max-age=86400"
 }
 ```
 
@@ -100,6 +110,7 @@ var siteRoot = new PhysicalFileProvider("/var/www/hydrotronics");
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".webm"] = "video/webm";
 contentTypes.Mappings[".webp"] = "image/webp";
+contentTypes.Mappings[".vtt"] = "text/vtt";
 
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = siteRoot });
 app.UseStaticFiles(new StaticFileOptions
@@ -126,8 +137,9 @@ To serve the site at the root while the API lives under `/api`, map the fallback
 
 - Hero: `<source src="/video/hero-growhouse.webm" type="video/webm">` then `<source src="/video/hero-growhouse.mp4" type="video/mp4">`, with `poster="/video/hero-growhouse-poster.jpg"`. On screens under 768 px the MP4 mobile variant is used.
 - Irrigation: MP4 with a mobile variant and poster.
+- System explainer: WebM then MP4 from 769 px up, mobile MP4 at 768 px and below, poster, and `/video/system-explainer.vtt` captions. The text track stays in `hidden` mode; a dedicated caption strip renders the active cue.
 - Screenshots: `<picture>` with WebP, falling back to PNG.
-- All videos are muted, looping, `playsInline` and autoplaying. If autoplay is blocked, the poster stays visible.
+- Hero and irrigation videos are muted, looping, `playsInline` and autoplaying. If autoplay is blocked, the poster stays visible. The explainer starts muted and can play voiceover after a user gesture.
 
 ## 7. Remote access
 
@@ -140,7 +152,8 @@ The Request a Demo form validates on the client only. Before launch, connect the
 ## 9. Checklist
 
 - [ ] `npm run build` passes with no TypeScript errors.
-- [ ] `dist/` is under 12 MB.
+- [ ] `dist/` is under 28 MB.
 - [ ] `index.html` returns `Cache-Control: no-cache`; hashed `/assets/*` return `immutable`.
 - [ ] `curl -I -H "Range: bytes=0-99" http://<host>/video/hero-growhouse.mp4` returns `206 Partial Content`.
+- [ ] `curl -I http://<host>/video/system-explainer.vtt` returns `Content-Type: text/vtt`.
 - [ ] No external network requests in the browser dev tools (no CDN).

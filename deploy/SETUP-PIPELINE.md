@@ -12,7 +12,7 @@ cd hydrotronics-site
 sudo DEPLOY_USER=<deploy-user> bash deploy/install-nginx.sh
 ```
 
-`install-nginx.sh` installs nginx if needed, creates `/var/www/hydrotronics` (plus backup/staging directories) owned by `<deploy-user>:www-data`, enables `deploy/nginx-hydrotronics.conf`, validates with `nginx -t`, and reloads nginx. It does not change the API service on port `8080`.
+`install-nginx.sh` installs nginx if needed, creates `/var/www/hydrotronics` (plus backup/staging directories) owned by `<deploy-user>:www-data`, enables `deploy/nginx-hydrotronics.conf`, validates with `nginx -t`, and reloads nginx. It does not change the API service on port `8080`. Re-run the same command after nginx config changes, including the `.vtt` `text/vtt` location. `deploy/remote-release.sh` fails the smoke test if `/video/system-explainer.vtt` is not served as `text/vtt`.
 
 Confirm local hosting:
 

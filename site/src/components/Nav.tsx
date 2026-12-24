@@ -4,6 +4,7 @@ import { useScroll } from "../hooks/motion";
 
 const LINKS = [
   ["Platform", "#platform"],
+  ["Screens", "#gallery"],
   ["Scheduling", "#scheduling"],
   ["Reports", "#reports"],
   ["Architecture", "#architecture"],

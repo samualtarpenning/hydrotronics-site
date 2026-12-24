@@ -1,5 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Shot } from "./Shot";
+import { useLightbox } from "./Lightbox";
+import { SCREENS } from "../data/screens";
 import { usePrefersReducedMotion } from "../hooks/motion";
 
 interface View {
@@ -81,6 +83,7 @@ export function Showcase() {
   const [tab, setTab] = useState(0);
   const [view, setView] = useState<Record<string, number>>({});
   const frame = useRef<HTMLDivElement>(null);
+  const { openShot } = useLightbox();
   const reduced = usePrefersReducedMotion();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -108,8 +111,7 @@ export function Showcase() {
   };
 
   return (
-    <section className="showcase section" id="platform" aria-labelledby="showcase-title">
-      <span id="scheduling" className="anchor-alias" aria-hidden="true" />
+    <section className="showcase section" id="scheduling" aria-labelledby="showcase-title">
       <div className="container">
         <div className="section__head" data-reveal>
           <p className="eyebrow">The platform</p>
@@ -172,6 +174,16 @@ export function Showcase() {
 
           <div className="showcase__stage" onPointerMove={onMove} onPointerLeave={onLeave} data-reveal>
             <div className="device" ref={frame}>
+              <button
+                className="device__zoom"
+                onClick={(e) => openShot(current.shot, e.currentTarget)}
+                aria-label={`Inspect full size: ${current.label}`}
+              >
+                <span className="device__zoombadge mono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
+                  Inspect full screen
+                </span>
+              </button>
               <div className="device__screen">
                 {TABS.flatMap((t) =>
                   t.views.map((v) => (
@@ -186,6 +198,13 @@ export function Showcase() {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="showcase__more" data-reveal>
+          <a className="showcase__morelink" href="#gallery">
+            Explore all {SCREENS.length} screens <span aria-hidden="true">↓</span>
+          </a>
+          <span className="showcase__morenote mono">Command console · Floor kiosk · Report charts</span>
         </div>
       </div>
     </section>

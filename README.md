@@ -8,7 +8,7 @@ Static commercial website for [hydrotronicspro.com](https://hydrotronicspro.com)
 |---|---|
 | `site/` | Website source (`src/`, `public/`, Vite config) |
 | `brand/` | Logo suite and `BRAND-GUIDELINES.md` |
-| `DESIGN-SPEC-website.md` | Design tokens, motion, `LaptopScroll.tsx`, wording checklist |
+| `DESIGN-SPEC-website.md` | Design tokens, motion, system explainer, software gallery, wording checklist |
 | `DEPLOYMENT-PI.md` | Static hosting notes for nginx, Caddy, and ASP.NET Core |
 | `deploy/` | nginx config, origin installer, Tunnel ingress example, pipeline setup |
 | `scripts/check-site.sh` | Dist size, required files, banned-word, and shell syntax gate |
@@ -35,17 +35,17 @@ bash -n deploy/*.sh scripts/*.sh
 
 ## Measured `site/dist` size
 
-v2 handoff built with Node v22.24.0, Vite 8.4.5, TypeScript 7.1.2. Zero TypeScript errors. Content commit: `7c560e660e7a68817bb5a01bcd05105a9b6e917f`.
+v3 handoff built with Node v22.24.0, Vite 8.4.5, TypeScript 7.1.2. Zero TypeScript errors.
 
 | Part | Size |
 |---|---|
-| `dist/` total | 7,706,798 bytes (7.350 MiB) |
-| JS `assets/index-*.js` | 201,060 bytes |
-| CSS `assets/index-*.css` | 47,136 bytes |
-| Screenshots (7 PNG + 7 WebP) | 1,822,989 bytes |
-| Video and posters | 5,557,871 bytes |
+| `dist/` total | 24,943,827 bytes (23.788 MiB, 24.944 MB) |
+| JS `assets/index-*.js` | 220,178 bytes (70.02 kB gzip) |
+| CSS `assets/index-*.css` | 55,803 bytes (11.66 kB gzip) |
+| Screenshots (27 PNG + 27 WebP) | 4,073,894 bytes |
+| Video, posters, and captions | 20,192,311 bytes |
 
-Budget: keep `dist/` under 12 MB.
+Budget: keep `dist/` under 28 MB. The previous 12 MB cap could not hold the narrated explainer exports plus the 27-screen gallery.
 
 ## CI/CD
 
