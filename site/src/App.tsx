@@ -3,8 +3,10 @@ import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
 import { Statement } from "./components/Statement";
 import { Showcase } from "./components/Showcase";
-import { LaptopScroll } from "./components/LaptopScroll";
+import { SystemExplainer } from "./components/SystemExplainer";
 import { Irrigation } from "./components/Irrigation";
+import { SoftwareGallery } from "./components/SoftwareGallery";
+import { LightboxProvider } from "./components/Lightbox";
 import { ReportsGrid } from "./components/ReportsGrid";
 import { Architecture } from "./components/Architecture";
 import { ScaleOps } from "./components/ScaleOps";
@@ -19,7 +21,7 @@ export default function App() {
   useScrollReveal();
   const openDemo = (scope?: string) => setDemo({ open: true, scope: typeof scope === "string" ? scope : null });
   return (
-    <>
+    <LightboxProvider>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -27,8 +29,9 @@ export default function App() {
       <main id="main">
         <Hero onDemo={() => openDemo()} />
         <Statement />
-        <LaptopScroll />
+        <SystemExplainer />
         <Showcase />
+        <SoftwareGallery />
         <Irrigation />
         <ReportsGrid />
         <Architecture />
@@ -38,6 +41,6 @@ export default function App() {
       </main>
       <Footer onDemo={() => openDemo()} />
       <DemoDialog open={demo.open} scope={demo.scope} onClose={() => setDemo({ open: false, scope: null })} />
-    </>
+    </LightboxProvider>
   );
 }

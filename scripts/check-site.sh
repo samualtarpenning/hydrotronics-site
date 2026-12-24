@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="${ROOT}/site/dist"
-MAX_BYTES=$((12 * 1024 * 1024))
+MAX_BYTES=$((28 * 1024 * 1024))
 FAIL=0
 
 fail() {
@@ -66,9 +66,9 @@ echo "  screenshots: $(human "$SHOT_BYTES")"
 echo "  video:       $(human "$VIDEO_BYTES")"
 
 if (( TOTAL_BYTES >= MAX_BYTES )); then
-  fail "site/dist total ${TOTAL_BYTES} bytes is not under 12 MB (${MAX_BYTES} bytes)"
+  fail "site/dist total ${TOTAL_BYTES} bytes is not under 28 MB (${MAX_BYTES} bytes)"
 else
-  echo "OK: site/dist is under 12 MB"
+  echo "OK: site/dist is under 28 MB"
 fi
 
 require_file() {
@@ -101,15 +101,41 @@ require_file "video/hero-growhouse.webm"
 require_file "video/hero-growhouse-mobile.mp4"
 require_file "video/facility-tracking.mp4"
 require_file "video/facility-tracking-mobile.mp4"
+require_file "video/system-explainer.mp4"
+require_file "video/system-explainer.webm"
+require_file "video/system-explainer-mobile.mp4"
+require_file "video/system-explainer-poster.jpg"
+require_file "video/system-explainer-poster.webp"
+require_file "video/system-explainer.vtt"
 
 SHOT_STEMS=(
-  fleet-updates-1280x800
-  reports-climate-1280x800
-  reports-operations-1280x800
   scheduling-canvas-1280x800
   scheduling-drag-1280x800
+  console-create-rule-1280x800
   scheduling-presets-1280x800
+  console-relay-pending-1280x800
+  console-relay-timeout-1280x800
+  reports-climate-1280x800
+  reports-operations-1280x800
   vision-live-1280x800
+  fleet-updates-1280x800
+  console-updates-installing-1280x800
+  console-updates-result-1280x800
+  kiosk-home-800x480
+  kiosk-controls-800x480
+  kiosk-trends-800x480
+  kiosk-air-trend-800x480
+  kiosk-alarms-800x480
+  kiosk-profiles-800x480
+  kiosk-calibration-800x480
+  chart-daily-environment
+  chart-temp-heatmap
+  chart-vpd
+  chart-relay-timeline
+  chart-schedule-adherence
+  chart-energy
+  chart-yield
+  chart-botrytis
 )
 for stem in "${SHOT_STEMS[@]}"; do
   require_file "screenshots/${stem}.png"
