@@ -102,6 +102,26 @@ if [[ "$RANGE_CODE" != "206" ]]; then
   exit 1
 fi
 
+OG_CODE="$(status_code "${ORIGIN}/og-image.png")"
+OG_TYPE="$(header_value "${ORIGIN}/og-image.png" "Content-Type")"
+echo "GET /og-image.png -> ${OG_CODE} (${OG_TYPE})"
+if [[ "$OG_CODE" != "200" || "$OG_TYPE" != image/png* ]]; then
+  echo "Smoke test failed: /og-image.png returned ${OG_CODE} ${OG_TYPE}" >&2
+  exit 1
+fi
+
+MANIFEST_CODE="$(status_code "${ORIGIN}/site.webmanifest")"
+MANIFEST_TYPE="$(header_value "${ORIGIN}/site.webmanifest" "Content-Type")"
+echo "GET /site.webmanifest -> ${MANIFEST_CODE} (${MANIFEST_TYPE})"
+if [[ "$MANIFEST_CODE" != "200" ]]; then
+  echo "Smoke test failed: /site.webmanifest returned ${MANIFEST_CODE}" >&2
+  exit 1
+fi
+if [[ "$MANIFEST_TYPE" != *json* ]]; then
+  echo "Smoke test failed: /site.webmanifest Content-Type is '${MANIFEST_TYPE}'" >&2
+  exit 1
+fi
+
 echo "Local smoke test passed."
 
 # Staging tarball is removed by the caller; drop the extracted tree here.
