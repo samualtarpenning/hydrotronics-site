@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Shot } from "./Shot";
 import { useLightbox } from "./Lightbox";
 import { SCREENS } from "../data/screens";
@@ -79,10 +79,26 @@ const TABS: Tab[] = [
   },
 ];
 
+interface SpringState {
+  tx: number;
+  ty: number;
+  tz: number;
+  cx: number;
+  cy: number;
+  cz: number;
+  gx: number;
+  gy: number;
+  ga: number;
+  tga: number;
+  raf: number;
+}
+
 export function Showcase() {
   const [tab, setTab] = useState(0);
   const [view, setView] = useState<Record<string, number>>({});
   const frame = useRef<HTMLDivElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+  const springRef = useRef<SpringState>({ tx: 0, ty: 0, tz: 0, cx: 0, cy: 0, cz: 0, gx: 50, gy: 30, ga: 0, tga: 0, raf: 0 });
   const { openShot } = useLightbox();
   const reduced = usePrefersReducedMotion();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -90,6 +106,71 @@ export function Showcase() {
   const active = TABS[tab];
   const vi = view[active.id] ?? 0;
   const current = active.views[Math.min(vi, active.views.length - 1)];
+
+  const applyTransform = () => {
+    const el = frame.current;
+    if (!el) return;
+    const s = springRef.current;
+    el.style.transform = `perspective(1600px) rotateX(${s.cx.toFixed(3)}deg) rotateY(${s.cy.toFixed(3)}deg) translate3d(0, ${s.cz.toFixed(2)}px, 0)`;
+    el.style.setProperty("--sheen-x", `${s.gx.toFixed(1)}%`);
+    el.style.setProperty("--sheen-y", `${s.gy.toFixed(1)}%`);
+    el.style.setProperty("--sheen-a", s.ga.toFixed(3));
+  };
+
+  const stepSpring = () => {
+    const s = springRef.current;
+    s.raf = 0;
+    const k = 0.14;
+    s.cx += (s.tx - s.cx) * k;
+    s.cy += (s.ty - s.cy) * k;
+    s.cz += (s.tz - s.cz) * k;
+    s.ga += (s.tga - s.ga) * k;
+    applyTransform();
+    const settled =
+      Math.abs(s.tx - s.cx) < 0.008 &&
+      Math.abs(s.ty - s.cy) < 0.008 &&
+      Math.abs(s.tz - s.cz) < 0.02 &&
+      Math.abs(s.tga - s.ga) < 0.005;
+    if (!settled) {
+      s.raf = requestAnimationFrame(stepSpring);
+    } else {
+      s.cx = s.tx;
+      s.cy = s.ty;
+      s.cz = s.tz;
+      s.ga = s.tga;
+      applyTransform();
+    }
+  };
+
+  const kickSpring = () => {
+    if (reduced || springRef.current.raf) return;
+    springRef.current.raf = requestAnimationFrame(stepSpring);
+  };
+
+  useEffect(() => {
+    const clearRect = () => {
+      rectRef.current = null;
+    };
+    window.addEventListener("scroll", clearRect, { passive: true });
+    window.addEventListener("resize", clearRect, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", clearRect);
+      window.removeEventListener("resize", clearRect);
+      if (springRef.current.raf) cancelAnimationFrame(springRef.current.raf);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!reduced) return;
+    const s = springRef.current;
+    if (s.raf) cancelAnimationFrame(s.raf);
+    s.raf = 0;
+    s.tx = s.ty = s.tz = s.cx = s.cy = s.cz = s.ga = s.tga = 0;
+    if (frame.current) {
+      frame.current.style.transform = "";
+      frame.current.style.setProperty("--sheen-a", "0");
+    }
+  }, [reduced]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -99,15 +180,32 @@ export function Showcase() {
     tabRefs.current[next]?.focus();
   };
 
+  const onEnter = (e: PointerEvent) => {
+    if (reduced || !frame.current || e.pointerType !== "mouse") return;
+    rectRef.current = frame.current.getBoundingClientRect();
+  };
   const onMove = (e: PointerEvent) => {
     if (reduced || !frame.current || e.pointerType !== "mouse") return;
-    const r = frame.current.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    frame.current.style.transform = `perspective(1400px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
+    const r = rectRef.current ?? (rectRef.current = frame.current.getBoundingClientRect());
+    const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+    const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+    const s = springRef.current;
+    s.tx = -ny * 2.2;
+    s.ty = nx * 2.8;
+    s.tz = -3;
+    s.gx = (nx + 0.5) * 100;
+    s.gy = (ny + 0.5) * 100;
+    s.tga = 0.14;
+    kickSpring();
   };
   const onLeave = () => {
-    if (frame.current) frame.current.style.transform = "";
+    rectRef.current = null;
+    const s = springRef.current;
+    s.tx = 0;
+    s.ty = 0;
+    s.tz = 0;
+    s.tga = 0;
+    kickSpring();
   };
 
   return (
@@ -127,7 +225,7 @@ export function Showcase() {
         <div className="switcher" role="tablist" aria-label="Platform areas" onKeyDown={onKey} data-reveal>
           <span
             className="switcher__thumb"
-            style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: `translateX(${tab * 100}%)` }}
+            style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: `translate3d(${tab * 100}%, 0, 0)` }}
             aria-hidden="true"
           />
           {TABS.map((t, i) => (
@@ -148,32 +246,51 @@ export function Showcase() {
         </div>
 
         <div className="showcase__grid" role="tabpanel" id="showcase-panel" aria-labelledby={`tab-${active.id}`}>
-          <div className="showcase__copy" key={active.id}>
-            <p className="eyebrow">{active.kicker}</p>
-            <h3 className="showcase__headline">{active.headline}</h3>
-            <ul className="bullets">
-              {active.bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-            {active.views.length > 1 && (
-              <div className="subpills" role="group" aria-label={`${active.label} views`}>
-                {active.views.map((v, i) => (
-                  <button
-                    key={v.id}
-                    className={`subpill${i === vi ? " is-active" : ""}`}
-                    aria-pressed={i === vi}
-                    onClick={() => setView((s) => ({ ...s, [active.id]: i }))}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="showcase__copies">
+            {TABS.map((t, i) => {
+              const tvi = view[t.id] ?? 0;
+              const paneActive = i === tab;
+              return (
+                <div
+                  key={t.id}
+                  className={`showcase__copy${paneActive ? " is-active" : ""}`}
+                  aria-hidden={!paneActive}
+                >
+                  <p className="eyebrow">{t.kicker}</p>
+                  <h3 className="showcase__headline">{t.headline}</h3>
+                  <ul className="bullets">
+                    {t.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                  {t.views.length > 1 && (
+                    <div className="subpills" role="group" aria-label={`${t.label} views`}>
+                      {t.views.map((v, viIdx) => (
+                        <button
+                          key={v.id}
+                          className={`subpill${viIdx === tvi ? " is-active" : ""}`}
+                          aria-pressed={viIdx === tvi}
+                          tabIndex={paneActive ? 0 : -1}
+                          onClick={() => setView((s) => ({ ...s, [t.id]: viIdx }))}
+                        >
+                          {v.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
-          <div className="showcase__stage" onPointerMove={onMove} onPointerLeave={onLeave} data-reveal>
-            <div className="device" ref={frame}>
+          <div className="showcase__stage" onPointerEnter={onEnter} onPointerMove={onMove} onPointerLeave={onLeave} data-reveal>
+            <div className="device device--console" ref={frame}>
+              <div className="device__sheen" aria-hidden="true" />
+              <div className="device__topbar" aria-hidden="true">
+                <span className="device__dot" />
+                <span className="device__title mono">HYDROTRONICS CONSOLE · {active.label.toUpperCase()}</span>
+                <span className="device__status mono">LOCAL · LIVE</span>
+              </div>
               <button
                 className="device__zoom"
                 onClick={(e) => openShot(current.shot, e.currentTarget)}
@@ -196,6 +313,10 @@ export function Showcase() {
                   )),
                 )}
               </div>
+            </div>
+            <div className="device__stand" aria-hidden="true">
+              <div className="device__neck" />
+              <div className="device__foot" />
             </div>
           </div>
         </div>
