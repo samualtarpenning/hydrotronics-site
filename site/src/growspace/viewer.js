@@ -24,12 +24,17 @@ export async function createGrowSpaceViewer(host, { onChange, onLost, onReady })
   const manual = !!window.__manual3d;
   let st = { mode: "all", zoom: 1, touring: true };
   let tweens = {}, idle = 0, vel = 0, drag = null, raf = 0, last = 0, visible = true, pageVisible = !document.hidden, dead = false;
-  let tourIndex = 0, dwell = 0, moving = false, hoverPaused = false, userPaused = false, readySent = false;
+  let tourIndex = 0, moving = false, hoverPaused = false, userPaused = false, readySent = false;
+  let stepEndsAt = 0, pauseBegan = 0;
+  const tourPaused = () => hoverPaused || userPaused || !!drag || moving || !st.touring || reduced.matches || manual;
+  const pauseClock = (now) => { if (!pauseBegan) pauseBegan = now; };
+  const resumeClock = (now) => { if (pauseBegan) { stepEndsAt += now - pauseBegan; pauseBegan = 0; } };
+  const armStepClock = (now = performance.now()) => { stepEndsAt = now + STEP_MS; pauseBegan = 0; };
 
   const emit = () => onChange({ ...st, canIn: st.zoom < ZMAX - 0.01, canOut: st.zoom > ZMIN + 0.01 });
   const tween = (key, from, to, dur, set) => {
     if (reduced.matches || dur <= 0) { delete tweens[key]; set(to); kick(); return; }
-    tweens[key] = { from, to, dur, t: 0, set }; kick();
+    tweens[key] = { from, to, dur, start: performance.now(), set }; kick();
   };
   const markUser = () => {
     idle = 0;
@@ -49,13 +54,17 @@ export async function createGrowSpaceViewer(host, { onChange, onLost, onReady })
     S.setMode(step.mode);
     if (animate) { moving = true; turnTo(step.az, step.el, MOVE_S); }
     else { S.az = step.az; S.el = step.el; }
+    armStepClock();
     emit();
   };
 
   function tick(dt, skip) {
+    const nowTween = performance.now();
     for (const k of Object.keys(tweens)) {
-      const w = tweens[k]; w.t = Math.min(1, w.t + dt / w.dur); w.set(w.from + (w.to - w.from) * ease(w.t));
-      if (w.t >= 1) {
+      const w = tweens[k];
+      const t = Math.min(1, (nowTween - w.start) / (w.dur * 1000));
+      w.set(w.from + (w.to - w.from) * ease(t));
+      if (t >= 1) {
         delete tweens[k];
         if (k === "cam") moving = false;
       }
@@ -65,24 +74,22 @@ export async function createGrowSpaceViewer(host, { onChange, onLost, onReady })
       if (Math.abs(vel) > 0.5) { S.az += vel * dt; vel *= Math.exp(-dt * 5); } else vel = 0;
     }
 
-    const canTour = !reduced.matches && !manual && !hoverPaused && !drag && !moving;
     if (userPaused && idle >= IDLE_RESUME && !hoverPaused && !drag) {
       userPaused = false;
       st.touring = true;
-      dwell = 0;
+      armStepClock();
       emit();
     }
-    if (canTour && st.touring && !userPaused) {
-      dwell += dt;
-      if (dwell >= STEP_MS / 1000) {
-        dwell = 0;
-        applyStep((tourIndex + 1) % TOUR.length, true);
-      }
+    const now = performance.now();
+    if (tourPaused()) pauseClock(now);
+    else resumeClock(now);
+    if (!tourPaused() && stepEndsAt && now >= stepEndsAt) {
+      applyStep((tourIndex + 1) % TOUR.length, true);
     }
 
     S.update(dt, reduced.matches);
     if (!skip) S.render();
-    if (!readySent) { readySent = true; onReady?.(); }
+    if (!readySent) { readySent = true; armStepClock(); onReady?.(); }
     return !reduced.matches || !!(drag || vel || Object.keys(tweens).length || st.touring);
   }
 
@@ -100,7 +107,7 @@ export async function createGrowSpaceViewer(host, { onChange, onLost, onReady })
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h || dead) return;
     S.setSize(w, h, Math.min(window.devicePixelRatio || 1, 1.5));
     S.render();
-    if (!readySent) { readySent = true; onReady?.(); }
+    if (!readySent) { readySent = true; armStepClock(); onReady?.(); }
   };
   const ro = new ResizeObserver(resize); ro.observe(host);
   const io = new IntersectionObserver((e) => {
