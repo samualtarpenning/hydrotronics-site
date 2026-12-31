@@ -7,7 +7,7 @@ const STEPS = [
 
 const MODULES = [
   { tag: "Topology", title: "Zones & Multi-Room Layout", body: "Single rooms, tiered racks, or multi-bay grow houses with isolated schedules and alarm routing per zone." },
-  { tag: "Sensing", title: "Custom Sensor Suites", body: "Core air temp, humidity, pH, and air quality, extendable with EC, dissolved oxygen, CO₂, substrate, or flow probes." },
+  { tag: "Sensing", title: "Custom Sensor Suites", body: "Core air temp, humidity, pH, and CO₂, extendable with EC, dissolved oxygen, substrate, or flow probes." },
   { tag: "Actuation", title: "Relays, Valves & Safety", body: "Custom channel counts, pump run cutoffs, anti-short-cycle guards, interlocks, and fail-safe power-loss states." },
   { tag: "Recipes", title: "Crop & Stage Programs", body: "Tailored photoperiods, VPD targets, and NFT, ebb & flow, drip, or custom pulse irrigation for strawberries and specialty crops." },
   { tag: "Data", title: "Reports & Integrations", body: "Adapted KPIs, buyer and compliance CSV/PDF exports, retention windows, and API data pipelines for your internal tools." },

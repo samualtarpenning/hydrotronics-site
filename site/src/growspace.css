@@ -1,55 +1,44 @@
-.gs3d { background: var(--void); }
-.gs3d .section__head { margin-bottom: clamp(30px, 4vw, 48px); }
-.gs3d-stage { position: relative; height: clamp(560px, 66vh, 700px); border-radius: var(--radius-l); border: 1px solid var(--hairline-strong); background: radial-gradient(ellipse 72% 52% at 50% 56%, rgba(38, 208, 181, 0.09) 0%, rgba(46, 139, 255, 0.08) 42%, transparent 74%), radial-gradient(ellipse 95% 75% at 50% 44%, #141923 0%, #0C0F15 58%, #07080B 100%); box-shadow: 0 42px 104px -48px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(255, 255, 255, 0.08); overflow: hidden; isolation: isolate; }
-.gs3d-glow { position: absolute; left: 50%; top: 58%; width: min(760px, 86%); height: 210px; transform: translate(-50%, -50%); background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(38, 208, 181, 0.16), rgba(46, 139, 255, 0.09) 55%, transparent 100%); filter: blur(42px); pointer-events: none; z-index: 0; }
-.gs3d-hud { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; background: linear-gradient(180deg, rgba(7, 9, 13, 0.84) 0%, rgba(7, 9, 13, 0) 100%); pointer-events: none; }
+.gs3d-stage { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 72% 52% at 68% 56%, rgba(38, 208, 181, 0.09) 0%, rgba(46, 139, 255, 0.08) 42%, transparent 74%), radial-gradient(ellipse 95% 75% at 62% 44%, #141923 0%, #0C0F15 58%, #07080B 100%); }
+.gs3d-glow { position: absolute; left: 68%; top: 58%; width: min(760px, 70%); height: 210px; transform: translate(-50%, -50%); background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(38, 208, 181, 0.16), rgba(46, 139, 255, 0.09) 55%, transparent 100%); filter: blur(42px); pointer-events: none; z-index: 0; }
+.gs3d-hud { position: absolute; top: 84px; right: 24px; left: auto; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; max-width: min(520px, 46vw); }
 .gs3d-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 0.68rem; letter-spacing: 0.12em; color: #8EF0DF; background: rgba(38, 208, 181, 0.1); border: 1px solid rgba(38, 208, 181, 0.35); }
 .gs3d-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px rgba(38, 208, 181, 0.9); }
-.gs3d-metrics { display: flex; align-items: center; gap: 22px; }
+.gs3d-metrics { display: flex; align-items: center; gap: 18px; }
 .gs3d-metrics > div { display: grid; gap: 2px; }
-.gs3d-metrics > div + div { padding-left: 22px; border-left: 1px solid var(--hairline); }
+.gs3d-metrics > div + div { padding-left: 18px; border-left: 1px solid var(--hairline); }
 .gs3d-metrics dt { font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate); }
 .gs3d-metrics dd { font-size: 0.9rem; font-weight: 700; color: var(--white); }
 .gs3d-view { position: absolute; inset: 0; z-index: 1; outline: none; }
-.gs3d-view:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); border-radius: var(--radius-l); }
-.gs3d-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: opacity 420ms var(--ease-out); }
+.gs3d-view:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.gs3d-still { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); object-fit: cover; object-position: 68% center; pointer-events: none; transition: opacity 420ms var(--ease-out); }
 .is-live .gs3d-still { opacity: 0; }
-.gs3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 420ms var(--ease-out); }
+.gs3d-canvas { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); display: block; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 420ms var(--ease-out); }
 .is-live .gs3d-canvas { opacity: 1; }
 .gs3d-canvas.drag { cursor: grabbing; }
-.gs3d-note { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 3; font-size: 0.72rem; letter-spacing: 0.04em; color: #B9C4D6; pointer-events: none; white-space: nowrap; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); }
-.gs3d-dock { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4; display: inline-flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(10, 13, 19, 0.84); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--hairline-strong); box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.07); max-width: calc(100% - 24px); }
-.gs3d-grp { display: inline-flex; align-items: center; gap: 3px; }
-.gs3d-grp + .gs3d-grp { padding-left: 6px; margin-left: 3px; border-left: 1px solid var(--hairline); }
-.gs3d-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #C9D2E0; white-space: nowrap; transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out); }
-.gs3d-btn--icon { width: 34px; padding: 0; }
+.gs3d-tour { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4; display: grid; justify-items: center; gap: 10px; pointer-events: none; width: min(520px, calc(100% - 32px)); }
+.gs3d-note { font-size: 0.82rem; letter-spacing: 0.04em; color: #E7EDF6; text-align: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); }
+.gs3d-dots { display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: auto; }
+.gs3d-dotbtn { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.gs3d-dotbtn[aria-selected="true"] { background: #8EF0DF; box-shadow: 0 0 10px rgba(38, 208, 181, 0.7); }
+.gs3d-cam { position: absolute; right: 18px; bottom: 18px; z-index: 4; display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 13, 19, 0.55); border: 1px solid var(--hairline); }
+.gs3d-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #C9D2E0; white-space: nowrap; }
+.gs3d-btn--icon { width: 30px; padding: 0; }
 .gs3d-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: var(--white); }
-.gs3d-btn:active:not(:disabled) { transform: scale(0.96); }
-.gs3d-btn[aria-pressed="true"] { background: linear-gradient(135deg, rgba(46, 139, 255, 0.3), rgba(38, 208, 181, 0.24)); color: var(--white); box-shadow: inset 0 0 0 1px rgba(46, 139, 255, 0.55); }
 .gs3d-btn:disabled { opacity: 0.35; cursor: default; }
-.gs3d-zoom { min-width: 42px; text-align: center; font-size: 0.76rem; color: var(--slate); }
-.is-static .gs3d-dock, .is-static .gs3d-note { visibility: hidden; }
 .is-static .gs3d-canvas { display: none; }
-.gs3d-pillars { margin-top: clamp(24px, 3vw, 36px); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--deep); border: 1px solid var(--hairline); border-radius: var(--radius-l); overflow: hidden; }
-.gs3d-pillar { display: grid; gap: 8px; align-content: start; padding: 26px 28px; }
-.gs3d-pillar + .gs3d-pillar { border-left: 1px solid var(--hairline); }
-.gs3d-pillar__n { font-size: 0.74rem; letter-spacing: 0.16em; color: var(--blue); }
-.gs3d-pillar__title { font-size: 1.08rem; font-weight: 650; letter-spacing: -0.02em; }
-.gs3d-pillar__body { color: var(--slate); font-size: 0.9rem; line-height: 1.55; }
-@media (max-width: 860px) { .gs3d-pillars { grid-template-columns: 1fr; } .gs3d-pillar + .gs3d-pillar { border-left: 0; border-top: 1px solid var(--hairline); } }
-@media (max-width: 760px) {
-  .gs3d-stage { height: auto; display: flex; flex-direction: column; border-radius: 20px; }
-  .gs3d-hud { position: static; order: 1; padding: 16px 16px 4px; background: none; gap: 12px; }
-  .gs3d-badge { font-size: 0.62rem; }
-  .gs3d-metrics { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.is-static .gs3d-cam { display: none; }
+@media (max-width: 860px) {
+  .gs3d-stage { position: relative; inset: auto; height: 60vh; min-height: 320px; }
+  .gs3d-hud { top: 12px; right: 12px; left: 12px; max-width: none; align-items: stretch; }
+  .gs3d-badge { align-self: flex-start; font-size: 0.58rem; letter-spacing: 0.08em; }
+  .gs3d-metrics { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .gs3d-metrics > div + div { padding-left: 0; border-left: 0; }
-  .gs3d-metrics dt { font-size: 0.56rem; letter-spacing: 0.06em; white-space: nowrap; } .gs3d-metrics dd { font-size: 0.82rem; }
-  .gs3d-view { position: relative; inset: auto; order: 2; height: 290px; }
-  .gs3d-note { position: static; order: 3; transform: none; white-space: normal; text-align: center; padding: 0 16px; margin: 2px 0 12px; font-size: 0.68rem; }
-  .gs3d-dock { position: static; order: 4; transform: none; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 12px 14px; padding: 10px; border-radius: 16px; max-width: none; }
-  .gs3d-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .gs3d-modes .gs3d-btn { height: 34px; padding: 0 11px; font-size: 0.78rem; background: rgba(255, 255, 255, 0.05); }
-  .gs3d-cam { justify-content: center; padding-left: 0 !important; margin-left: 0 !important; border-left: 0 !important; border-top: 1px solid var(--hairline); padding-top: 8px; }
-  .is-static .gs3d-dock, .is-static .gs3d-note { display: none; }
+  .gs3d-metrics dt { font-size: 0.54rem; letter-spacing: 0.05em; white-space: nowrap; }
+  .gs3d-metrics dd { font-size: 0.78rem; }
+  .gs3d-still, .gs3d-canvas { inset: 0; width: 100%; height: 100%; }
+  .gs3d-still { object-position: 72% center; }
+  .gs3d-tour { bottom: 14px; width: calc(100% - 24px); }
+  .gs3d-note { font-size: 0.74rem; }
+  .gs3d-cam { right: 10px; bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .gs3d-canvas, .gs3d-still, .gs3d-btn { transition: none; } }

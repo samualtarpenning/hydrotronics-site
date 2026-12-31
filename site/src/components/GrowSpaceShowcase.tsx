@@ -13,12 +13,12 @@ const I = {
   reset: "M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5",
 };
 
-const MODES: { id: GrowMode; label: string; note: string }[] = [
-  { id: "all", label: "All Systems", note: "Live nutrient flow, airflow, grow lighting & local sensor loop" },
-  { id: "local", label: "Local Data", note: "Every sensor reading & control command stays on site — zero cloud required" },
-  { id: "water", label: "Water & pH", note: "Continuous NFT nutrient circulation, reservoir dosing & pH / EC tracking" },
-  { id: "climate", label: "Climate & Air", note: "Canopy airflow ribbons, circulation fans & exhaust ducting" },
-  { id: "night", label: "Night Cycle", note: "Automated dark photoperiod with continuous local climate monitoring" },
+export const TOUR_STEPS: { id: GrowMode; label: string; caption: string }[] = [
+  { id: "all", label: "All Systems", caption: "Every system. One screen." },
+  { id: "local", label: "Local Data", caption: "Your data never leaves the building." },
+  { id: "water", label: "Water & pH", caption: "pH and dosing, handled." },
+  { id: "climate", label: "Climate & Air", caption: "Climate on target, hands-free." },
+  { id: "night", label: "Night Cycle", caption: "Lights on schedule, every night." },
 ];
 
 function canCreateWebGL2() {
@@ -34,91 +34,131 @@ function canCreateWebGL2() {
   }
 }
 
-const PILLARS = [
-  { n: "01", title: "100% Local On-Site Loop", body: "Sensor readings stream straight to your local facility node and loop control commands right back to lights, pumps, and fans — even if the internet goes out." },
-  { n: "02", title: "Live Nutrient & pH Flow", body: "Track reservoir pH and EC while automated pump programs drive NFT, ebb-and-flow, or drip zones on your exact crop schedule." },
-  { n: "03", title: "Precision Climate & Photoperiod", body: "Coordinate canopy airflow, exhaust extraction, and day/night LED transitions from one unified facility view." },
-];
+function shouldSkip3d() {
+  if (typeof window === "undefined") return true;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return true;
+  return !canCreateWebGL2();
+}
+
+function afterFirstPaint(cb: () => void) {
+  let idleId = 0;
+  let timeoutId = 0;
+  const raf = requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const ric = window.requestIdleCallback;
+      if (typeof ric === "function") idleId = ric(() => cb(), { timeout: 1800 });
+      else timeoutId = window.setTimeout(cb, 400);
+    });
+  });
+  return () => {
+    cancelAnimationFrame(raf);
+    if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+    if (timeoutId) window.clearTimeout(timeoutId);
+  };
+}
 
 export function GrowSpaceShowcase() {
-  const [near, setNear] = useState(false);
+  const [armed, setArmed] = useState(false);
   const [viewer, setViewer] = useState<GrowSpaceViewer | null>(null);
-  const [s, setS] = useState<GrowViewerState>({ mode: "all", zoom: 1, canIn: true, canOut: true });
+  const [s, setS] = useState<GrowViewerState>({ mode: "all", zoom: 1, canIn: true, canOut: true, touring: true });
   const [failed, setFailed] = useState(false);
+  const [staticMode, setStaticMode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const live = !!viewer && !failed;
-  const activeMode = MODES.find((m) => m.id === s.mode) ?? MODES[0];
+  const active = TOUR_STEPS.find((m) => m.id === s.mode) ?? TOUR_STEPS[0];
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    if (typeof IntersectionObserver === "undefined" || !canCreateWebGL2()) { setFailed(true); return; }
-    const observer = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setNear(true); observer.disconnect(); } }, { rootMargin: "320px 0px" });
-    const start = () => observer.observe(stage);
-    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
-    return () => { window.removeEventListener("load", start); observer.disconnect(); };
+    if (shouldSkip3d()) { setStaticMode(true); setFailed(true); return; }
+    const img = document.querySelector<HTMLImageElement>(".gs3d-still");
+    let cancelPaint = () => {};
+    const start = () => { cancelPaint = afterFirstPaint(() => setArmed(true)); };
+    if (img && !img.complete) {
+      img.addEventListener("load", start, { once: true });
+      img.addEventListener("error", start, { once: true });
+      return () => { img.removeEventListener("load", start); img.removeEventListener("error", start); cancelPaint(); };
+    }
+    start();
+    return () => cancelPaint();
   }, []);
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!near || !host) return;
+    if (!armed || !host || staticMode) return;
     let cancelled = false; let created: GrowSpaceViewer | null = null;
     import("../growspace/viewer.js")
-      .then(({ createGrowSpaceViewer }) => createGrowSpaceViewer(host, { onChange: (n) => !cancelled && setS(n), onLost: () => !cancelled && setFailed(true) }))
-      .then((v) => { if (cancelled) v.dispose(); else { created = v; setViewer(v); } })
+      .then(({ createGrowSpaceViewer }) => createGrowSpaceViewer(host, {
+        onChange: (n) => !cancelled && setS(n),
+        onLost: () => !cancelled && setFailed(true),
+        onReady: () => { if (!cancelled && created) setViewer(created); },
+      }))
+      .then((v) => {
+        created = v;
+        if (cancelled) v.dispose();
+        else setViewer(v);
+      })
       .catch(() => !cancelled && setFailed(true));
     return () => { cancelled = true; created?.dispose(); };
-  }, [near]);
+  }, [armed, staticMode]);
 
-  const stageClass = "gs3d-stage" + (live ? " is-live" : "") + (failed ? " is-static" : "");
+  const pickMode = (id: GrowMode) => {
+    if (viewer) viewer.setMode(id);
+    else setS((prev) => ({ ...prev, mode: id, touring: false }));
+  };
+
+  const stageClass = "gs3d-stage" + (live ? " is-live" : "") + (failed || staticMode ? " is-static" : "");
   return (
-    <section className="gs3d section" id="growspace" aria-labelledby="gs3d-title">
-      <div className="container">
-        <div className="section__head" data-reveal>
-          <p className="eyebrow">Live grow space</p>
-          <h2 className="section__title" id="gs3d-title">See how the whole room stays on site.</h2>
-          <p className="section__lede">Explore an interactive 3D commercial grow room. Follow nutrient flow through the channels, trace canopy airflow, switch day and night cycles, and see how every sensor reading loops strictly inside your facility.</p>
-        </div>
-        <div className={stageClass} ref={stageRef}>
-          <div className="gs3d-glow" aria-hidden="true" />
-          <div className="gs3d-hud">
-            <div className="gs3d-badge mono"><span className="gs3d-dot" aria-hidden="true" />LOCAL ON-SITE LOOP · NO CLOUD REQUIRED</div>
-            <dl className="gs3d-metrics">
-              <div><dt className="mono">Air Temp</dt><dd className="mono">72.4°F</dd></div>
-              <div><dt className="mono">Humidity</dt><dd className="mono">62% RH</dd></div>
-              <div><dt className="mono">Reservoir</dt><dd className="mono">pH 6.02</dd></div>
-              <div><dt className="mono">Air Quality</dt><dd className="mono">98% AQ</dd></div>
-            </dl>
-          </div>
-          <div className="gs3d-view" ref={hostRef} tabIndex={live ? 0 : -1} role="application" aria-label="Interactive 3D animated commercial hydroponic grow space. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset.">
-            <img className="gs3d-still" src="/models/growspace-still.webp" alt="Interactive 3D cutaway of a commercial hydroponic grow room with multi-tier NFT racks, animated nutrient flow, airflow, and local on-site sensor loop" loading="lazy" />
-          </div>
-          <p className="gs3d-note mono" aria-live="polite">{activeMode.note}</p>
-          <div className="gs3d-dock" role="toolbar" aria-label="3D grow space system modes and camera controls">
-            <div className="gs3d-grp gs3d-modes">
-              {MODES.map((m) => (
-                <button key={m.id} type="button" className="gs3d-btn" data-c={m.id} aria-pressed={s.mode === m.id} disabled={!live} onClick={() => viewer?.setMode(m.id)}>{m.label}</button>
-              ))}
-            </div>
-            <div className="gs3d-grp gs3d-cam">
-              <button type="button" className="gs3d-btn gs3d-btn--icon" data-c="out" aria-label="Zoom out" disabled={!live || !s.canOut} onClick={() => viewer?.zoomOut()}><Icon d={I.minus} /></button>
-              <span className="gs3d-zoom mono">{Math.round(s.zoom * 100)}%</span>
-              <button type="button" className="gs3d-btn gs3d-btn--icon" data-c="in" aria-label="Zoom in" disabled={!live || !s.canIn} onClick={() => viewer?.zoomIn()}><Icon d={I.plus} /></button>
-              <button type="button" className="gs3d-btn gs3d-btn--icon" data-c="reset" aria-label="Reset 3D view" disabled={!live} onClick={() => viewer?.reset()}><Icon d={I.reset} /></button>
-            </div>
-          </div>
-        </div>
-        <ol className="gs3d-pillars" data-reveal>
-          {PILLARS.map((item) => (
-            <li key={item.n} className="gs3d-pillar">
-              <span className="gs3d-pillar__n mono">{item.n}</span>
-              <h3 className="gs3d-pillar__title">{item.title}</h3>
-              <p className="gs3d-pillar__body">{item.body}</p>
-            </li>
-          ))}
-        </ol>
+    <div
+      className={stageClass}
+      ref={stageRef}
+      onMouseEnter={() => viewer?.pauseTour()}
+      onMouseLeave={() => viewer?.resumeTour()}
+    >
+      <div className="gs3d-glow" aria-hidden="true" />
+      <div className="gs3d-hud">
+        <div className="gs3d-badge mono"><span className="gs3d-dot" aria-hidden="true" />LOCAL ON-SITE LOOP · NO CLOUD REQUIRED</div>
+        <dl className="gs3d-metrics">
+          <div><dt className="mono">Air Temp</dt><dd className="mono">72.4°F</dd></div>
+          <div><dt className="mono">Humidity</dt><dd className="mono">62% RH</dd></div>
+          <div><dt className="mono">Reservoir</dt><dd className="mono">pH 6.02</dd></div>
+          <div role="group" aria-label="CO2, 850 parts per million"><dt className="mono">CO₂</dt><dd className="mono">850 ppm</dd></div>
+        </dl>
       </div>
-    </section>
+      <div className="gs3d-view" ref={hostRef} tabIndex={live ? 0 : -1} role="application" aria-label="Interactive 3D animated commercial hydroponic grow space. Drag or use arrow keys to rotate, plus and minus to zoom, Home to reset.">
+        <img
+          className="gs3d-still"
+          src="/models/growspace-still.webp"
+          width={1440}
+          height={900}
+          alt="Interactive 3D cutaway of a commercial hydroponic grow room with multi-tier NFT racks, animated nutrient flow, airflow, and local on-site sensor loop"
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
+      <div className="gs3d-tour">
+        <p className="gs3d-note mono" aria-live="polite">{active.caption}</p>
+        <div className="gs3d-dots" role="tablist" aria-label="Grow space tour steps">
+          {TOUR_STEPS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="gs3d-dotbtn"
+              role="tab"
+              aria-label={m.label}
+              aria-selected={s.mode === m.id}
+              aria-pressed={s.mode === m.id}
+              onClick={() => pickMode(m.id)}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="gs3d-cam" role="toolbar" aria-label="3D camera controls">
+        <button type="button" className="gs3d-btn gs3d-btn--icon" aria-label="Zoom out" disabled={!live || !s.canOut} onClick={() => viewer?.zoomOut()}><Icon d={I.minus} /></button>
+        <button type="button" className="gs3d-btn gs3d-btn--icon" aria-label="Zoom in" disabled={!live || !s.canIn} onClick={() => viewer?.zoomIn()}><Icon d={I.plus} /></button>
+        <button type="button" className="gs3d-btn gs3d-btn--icon" aria-label="Reset 3D view" disabled={!live} onClick={() => viewer?.reset()}><Icon d={I.reset} /></button>
+      </div>
+    </div>
   );
 }

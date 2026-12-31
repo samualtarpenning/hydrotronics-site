@@ -27,14 +27,14 @@ export const REPORT_SUITES: ReportSuite[] = [
   {
     id: "lighting",
     code: "02",
-    name: "Lighting & Air Quality",
-    blurb: "Photoperiod delivery, estimated daily light integral and air-quality trends.",
-    use: "Confirm photoperiod delivery and catch air-quality episodes.",
+    name: "Lighting & CO₂",
+    blurb: "Photoperiod delivery, estimated daily light integral and CO₂ trends.",
+    use: "Confirm photoperiod delivery and catch CO₂ episodes.",
     reports: [
       { id: "R07", name: "Photoperiod compliance" },
       { id: "R08", name: "Daily light integral (DLI)" },
-      { id: "R09", name: "Air-quality trend, raw vs smoothed" },
-      { id: "R10", name: "Daily air-quality summary and elevated episodes" },
+      { id: "R09", name: "CO₂ trend, raw vs smoothed" },
+      { id: "R10", name: "Daily CO₂ summary and elevated episodes" },
     ],
   },
   {
@@ -113,7 +113,7 @@ export const SPECS: SpecGroup[] = [
       ["Air temperature & humidity", "Day / night tracking with stage target bands"],
       ["Vapour-pressure deficit", "Computed continuously, reported day vs night (kPa)"],
       ["Solution pH", "Live probe reading with calibration reminders"],
-      ["Air quality", "Raw and smoothed trend with elevated-episode log"],
+      ["CO₂", "Raw and smoothed trend with elevated-episode log"],
       ["Display units", "°F by default; °C selectable. Stored in SI units"],
       ["Sample retention", "Hourly aggregates kept for trend and audit history"],
     ],
