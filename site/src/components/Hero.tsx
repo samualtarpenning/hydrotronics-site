@@ -1,6 +1,5 @@
-import { useRef } from "react";
 import { LogoMark } from "./Logo";
-import { usePrefersReducedMotion, useScroll } from "../hooks/motion";
+import { GrowSpaceShowcase } from "./GrowSpaceShowcase";
 
 const SPECS = [
   "Tailored to your floor plan",
@@ -10,37 +9,16 @@ const SPECS = [
 ];
 
 export function Hero({ onDemo }: { onDemo: () => void }) {
-  const media = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
-  useScroll((y) => {
-    if (!media.current || reduced) return;
-    const p = Math.min(1, y / Math.max(1, window.innerHeight));
-    media.current.style.transform = `translate3d(0, ${(p * 8).toFixed(2)}%, 0) scale(${(1.04 + p * 0.08).toFixed(4)})`;
-    media.current.style.opacity = String(1 - p * 0.55);
-  });
-
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title">
-      <div className="hero__media" ref={media}>
-        <video
-          className="hero__video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/video/hero-growhouse-poster.jpg"
-          aria-hidden="true"
-        >
-          <source src="/video/hero-growhouse-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/video/hero-growhouse.webm" type="video/webm" />
-          <source src="/video/hero-growhouse.mp4" type="video/mp4" />
-        </video>
+    <section className="hero" id="growspace" aria-labelledby="hero-title">
+      <span id="top" className="hero__anchor" />
+      <div className="hero__stage">
+        <GrowSpaceShowcase />
       </div>
       <div className="hero__scrim" aria-hidden="true" />
       <LogoMark size={520} tone="light" className="hero__watermark" />
 
-      <div className="hero__content container">
+      <div className="hero__content">
         <p className="eyebrow hero__eyebrow">
           <LogoMark size={18} draw />
           Custom grow-space IoT engineering
@@ -61,14 +39,13 @@ export function Hero({ onDemo }: { onDemo: () => void }) {
             Scope a Custom Build
           </button>
         </div>
-      </div>
-
-      <div className="hero__specbar container" aria-label="Platform highlights">
-        <ul className="glass-pill specbar">
-          {SPECS.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
+        <div className="hero__specbar" aria-label="Platform highlights">
+          <ul className="glass-pill specbar">
+            {SPECS.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

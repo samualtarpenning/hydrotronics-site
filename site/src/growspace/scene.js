@@ -36,7 +36,7 @@ function makeWallDisplayTex() {
     ["AIR TEMP", "72.4°F", "#2E8BFF"],
     ["HUMIDITY", "62% RH", "#26D0B5"],
     ["RESERVOIR", "pH 6.02", "#26D0B5"],
-    ["AIR QUALITY", "98% AQ", "#2E8BFF"],
+    ["CO₂", "850 ppm", "#2E8BFF"],
   ];
   rows.forEach((r, i) => {
     const col = i % 2, row = Math.floor(i / 2);
@@ -98,7 +98,7 @@ export class GrowSpaceScene {
     this.scene.add(this.root);
 
     // State
-    this.az = 30; this.el = 22; this.zoom = 1;
+    this.az = 34; this.el = 20; this.zoom = 1; this.frameShift = 0;
     this.mode = "all"; // all | local | water | climate | night
     this.t = 0;
     this.mVals = { light: 1, water: 1, air: 1, data: 1, night: 0 };
@@ -385,7 +385,7 @@ export class GrowSpaceScene {
     const sensors = [
       { pos: new THREE.Vector3(-1.25, 2.15, 0.65), col: 0x2e8bff }, // Temp / RH Canopy
       { pos: new THREE.Vector3(2.75, 1.02, 0.25), col: 0x26d0b5 },  // pH / EC Reservoir Probe
-      { pos: new THREE.Vector3(0.95, 2.68, -0.45), col: 0x2e8bff }, // Air Quality / CO2
+      { pos: new THREE.Vector3(0.95, 2.68, -0.45), col: 0x2e8bff }, // CO₂
       { pos: new THREE.Vector3(2.05, 0.45, -0.35), col: 0x26d0b5 }, // Pump & Relay Telemetry
     ];
 
@@ -452,6 +452,7 @@ export class GrowSpaceScene {
     this.r.setPixelRatio(pr); this.r.setSize(w, h, false);
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     this.w = w; this.h = h;
+    this.frameShift = this.cam.aspect >= 1.05 ? -2.35 : 0;
   }
 
   update(dt, reduced = false) {
@@ -515,9 +516,9 @@ export class GrowSpaceScene {
 
   render() {
     const A = (this.az * Math.PI) / 180, B = (this.el * Math.PI) / 180;
-    const baseDist = this.cam.aspect < 1 ? 17.8 : 13.0;
+    const baseDist = this.cam.aspect < 1 ? 17.8 : this.cam.aspect >= 1.05 ? 14.8 : 13.0;
     const dist = baseDist / this.zoom;
-    const target = new THREE.Vector3(0.0, 1.08, 0.05);
+    const target = new THREE.Vector3(this.frameShift || 0, 1.08, 0.05);
     this.cam.position.set(
       target.x + dist * Math.cos(B) * Math.sin(A),
       target.y + dist * Math.sin(B),

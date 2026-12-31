@@ -3,7 +3,6 @@ import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
 import { Statement } from "./components/Statement";
 import { Showcase } from "./components/Showcase";
-import { GrowSpaceShowcase } from "./components/GrowSpaceShowcase";
 import { SystemExplainer } from "./components/SystemExplainer";
 import { Irrigation } from "./components/Irrigation";
 import { SoftwareGallery } from "./components/SoftwareGallery";
@@ -32,7 +31,6 @@ export default function App() {
         <Statement />
         <SystemExplainer />
         <Showcase />
-        <GrowSpaceShowcase />
         <SoftwareGallery />
         <Irrigation />
         <ReportsGrid />
